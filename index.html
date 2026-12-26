@@ -231,28 +231,48 @@
   </div>
 
   <!-- Settings / API Key Modal -->
+    <!-- Image Zoom Lightbox Modal -->
+  <div id="img-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/92 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="img-lightbox-src" src="" alt="Aptis Picture" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+  </div>
+
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="obsidian-card rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-semibold text-white">Cài đặt AI Chấm điểm</h3>
+        <h3 class="text-lg font-bold text-white">Cài đặt Gemini AI (Band B2)</h3>
         <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white">&times;</button>
       </div>
-      <p class="text-sm text-white/70 leading-relaxed">
-        App đã có sẵn <b>bộ chấm điểm &amp; gợi ý chỉnh sửa thông minh chạy ngay lập tức (không cần API key)</b>. Nếu muốn nâng cấp chấm điểm &amp; viết lại câu bằng <b>Gemini AI</b> trực tiếp, bạn có thể nhập Gemini API Key bên dưới (chỉ lưu trong trình duyệt của bạn).
+      <p class="text-sm text-white/75 leading-relaxed">
+        Nhập <b>Gemini API Key</b> để AI chấm điểm chuẩn <b>Aptis Band B2</b>, phân tích lỗ hổng B2, gợi ý nâng cấp từ vựng/cấu trúc và viết lại bài nói tự nhiên chuẩn B2 để bạn Shadowing. Key chỉ lưu an toàn trên thiết bị của bạn.
       </p>
       <div class="space-y-2">
-        <label class="text-xs text-white/70 block">Gemini API Key (tuỳ chọn)</label>
-        <input id="gemini-key-input" type="password" placeholder="AIza..." class="w-full rounded-2xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        <div class="flex items-center justify-between">
+          <label class="text-xs text-white/75 font-medium">Gemini API Key</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-xs text-emerald-300 underline">Lấy key miễn phí →</a>
+        </div>
+        <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="w-full rounded-2xl bg-black/60 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="testGeminiKey()" id="test-gemini-btn" class="rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-400/35 text-xs font-semibold px-3.5 py-1.5 hover:bg-emerald-400/25">⚡ Kiểm tra kết nối</button>
+          <span id="gemini-test-status" class="text-xs text-white/60"></span>
+        </div>
       </div>
       <div class="space-y-2">
-        <label class="text-xs text-white/70 block">Giọng đọc Shadowing ưu tiên</label>
-        <select id="voice-select" class="w-full rounded-2xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none"></select>
+        <label class="text-xs text-white/75 font-medium block">Model Gemini ưu tiên</label>
+        <select id="gemini-model-select" class="w-full rounded-2xl bg-black/60 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng · Nhanh &amp; Chuẩn B2)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định)</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-xs text-white/75 font-medium block">Giọng đọc Shadowing ưu tiên</label>
+        <select id="voice-select" class="w-full rounded-2xl bg-black/60 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none"></select>
       </div>
       <div class="flex gap-2 pt-2">
-        <button onclick="saveSettings()" class="flex-1 rounded-full bg-white text-black font-semibold text-sm py-2.5 hover:bg-white/90">Lưu cài đặt</button>
-        <button onclick="resetAllProgress()" class="rounded-full bg-red-500/15 text-red-300 border border-red-500/30 text-xs px-4 py-2.5 hover:bg-red-500/25">Xoá tiến độ</button>
+        <button onclick="saveSettings()" class="flex-1 rounded-full bg-white text-black font-semibold text-sm py-3 hover:bg-white/90">Lưu cài đặt</button>
+        <button onclick="resetAllProgress()" class="rounded-full bg-red-500/15 text-red-300 border border-red-500/30 text-xs px-4 py-3 hover:bg-red-500/25">Xoá tiến độ</button>
       </div>
     </div>
+  </div>
   </div>
 
 <script>
@@ -1771,6 +1791,8 @@ EXAM_SETS.unshift({
 // ============================================================
 // 3. STATE, PERSISTENCE & SPACED REPETITION (SM-2 LITE)
 // ============================================================
+const PART_IMAGES = {"s10p2": ["./images/s10p2_1.jpg"], "s10p3": ["./images/s10p3_1.jpg"], "s10p4": ["./images/s10p4_1.jpg"], "s11p2": ["./images/s11p2_1.jpg"], "s11p3": ["./images/s11p3_1.jpg"], "s11p4": ["./images/s11p4_1.jpg"], "s12p2": ["./images/s12p2_1.jpg"], "s12p3": ["./images/s12p3_1.jpg", "./images/s12p3_2.jpg"], "s12p4": ["./images/s12p4_1.jpg", "./images/s12p4_2.jpg"], "s13p2": ["./images/s13p2_1.jpg"], "s13p3": ["./images/s13p3_1.jpg"], "s13p4": ["./images/s13p4_1.jpg"], "s14p2": ["./images/s14p2_1.jpg"], "s14p3": ["./images/s14p3_1.jpg", "./images/s14p3_2.jpg"], "s14p4": ["./images/s14p4_1.jpg"], "s15p2": ["./images/s15p2_1.jpg"], "s15p3": ["./images/s15p3_1.jpg"], "s15p4": ["./images/s15p4_1.jpg"], "s16p2": ["./images/s16p2_1.jpg"], "s16p3": ["./images/s16p3_1.jpg"], "s16p4": ["./images/s16p4_1.jpg"], "s17p2": ["./images/s17p2_1.jpg"], "s17p3": ["./images/s17p3_1.jpg", "./images/s17p3_2.jpg"], "s17p4": ["./images/s17p4_1.jpg"], "s18p2": ["./images/s18p2_1.jpg"], "s18p3": ["./images/s18p3_1.jpg", "./images/s18p3_2.jpg"], "s18p4": ["./images/s18p4_1.jpg"], "s19p2": ["./images/s19p2_1.jpg"], "s19p3": ["./images/s19p3_1.jpg", "./images/s19p3_2.jpg"], "s19p4": ["./images/s19p4_1.jpg"], "s1p2": ["./images/s1p2_1.jpg"], "s1p3": ["./images/s1p3_1.jpg"], "s1p4": ["./images/s1p4_1.jpg"], "s20p2": ["./images/s20p2_1.jpg"], "s20p3": ["./images/s20p3_1.jpg", "./images/s20p3_2.jpg"], "s20p4": ["./images/s20p4_1.jpg"], "s2p2": ["./images/s2p2_1.jpg"], "s2p3": ["./images/s2p3_1.jpg"], "s2p4": ["./images/s2p4_1.jpg"], "s3p2": ["./images/s3p2_1.jpg"], "s3p3": ["./images/s3p3_1.jpg"], "s3p4": ["./images/s3p4_1.jpg"], "s4p2": ["./images/s4p2_1.jpg"], "s4p3": ["./images/s4p3_1.jpg"], "s4p4": ["./images/s4p4_1.jpg"], "s5p2": ["./images/s5p2_1.jpg"], "s5p3": ["./images/s5p3_1.jpg", "./images/s5p3_2.jpg"], "s5p4": ["./images/s5p4_1.jpg"], "s6p2": ["./images/s6p2_1.jpg"], "s6p3": ["./images/s6p3_1.jpg"], "s6p4": ["./images/s6p4_1.jpg"], "s7p2": ["./images/s7p2_1.jpg"], "s7p3": ["./images/s7p3_1.jpg"], "s7p4": ["./images/s7p4_1.jpg"], "s8p2": ["./images/s8p2_1.jpg"], "s8p3": ["./images/s8p3_1.jpg", "./images/s8p3_2.jpg"], "s8p4": ["./images/s8p4_1.jpg"], "s9p2": ["./images/s9p2_1.jpg"], "s9p3": ["./images/s9p3_1.jpg"], "s9p4": ["./images/s9p4_1.jpg"]};
+
 const STORAGE_KEY = 'verispeak_aptis_v1';
 const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30];
 
@@ -1799,6 +1821,7 @@ const DEFAULT_STATE = {
   },
   settings: {
     geminiKey: '',
+    geminiModel: 'gemini-2.5-flash',
     voiceName: ''
   }
 };
@@ -2068,39 +2091,99 @@ function evaluateLocally(userText, qObj) {
     }
   }
 
-  return { score, fluency, vocab, grammar, clarity, tips, improvedScript, source: 'local' };
+  const cefrBand = score >= 88 ? 'C' : score >= 78 ? 'B2' : score >= 68 ? 'B1+' : score >= 55 ? 'B1' : 'A2';
+  const b2Gap = score >= 78
+    ? 'Bài nói đã tiệm cận hoặc đạt mức Band B2! Hãy luyện Shadowing bản nâng cấp để tăng phản xạ và ngữ điệu tự nhiên hơn.'
+    : 'Để đạt Band B2 Aptis, cần mở rộng ý bằng 1 ví dụ cụ thể, dùng ít nhất 2 từ nối mạch lạc (Firstly, Moreover, Overall) và thay các cụm từ cơ bản bằng collocation tự nhiên hơn.';
+  const upgrades = [];
+  if (/\bvery like\b/i.test(cleanUser)) upgrades.push({ from: 'very like', to: 'really enjoy / be keen on', reason: 'Cụm từ tự nhiên chuẩn B2 (không dùng very + động từ)' });
+  if (/\bvery good\b/i.test(cleanUser)) upgrades.push({ from: 'very good', to: 'wonderful / rewarding', reason: 'Nâng cấp tính từ B2 thay cho "very good"' });
+  if (/\bvery happy\b/i.test(cleanUser)) upgrades.push({ from: 'very happy', to: 'thrilled / delighted', reason: 'Diễn đạt cảm xúc phong phú hơn ở Band B2' });
+  if (/\bhelp(s?) me relaxing\b/i.test(cleanUser)) upgrades.push({ from: 'help me relaxing', to: 'help me unwind and recharge', reason: 'Sửa cấu trúc help + V-inf và nâng từ vựng B2' });
+  if (upgrades.length === 0 && missingGoodWords.length >= 2) {
+    upgrades.push({ from: 'từ vựng cơ bản', to: missingGoodWords.slice(0, 3).join(', '), reason: 'Bổ sung từ vựng chủ đề giúp ăn điểm Lexical Resource Band B2' });
+  }
+  return { score, cefrBand, b2Gap, upgrades, fluency, vocab, grammar, clarity, tips, improvedScript, source: 'local' };
 }
 
-async function evaluateWithGemini(userText, qObj, apiKey) {
-  const prompt = `You are an expert Aptis English Speaking examiner & coach for Vietnamese learners.
-Question (${qObj.partName}): ${qObj.prompt}
-Reference Model Answer: ${qObj.model}
-Learner's spoken transcript: "${userText}"
-
-Return ONLY valid JSON with this exact schema:
-{
-  "score": 0-100,
-  "fluency": 0-100,
-  "vocab": 0-100,
-  "grammar": 0-100,
-  "clarity": 0-100,
-  "tips": ["3 to 5 concise, actionable feedback bullets in Vietnamese covering grammar fixes, vocabulary upgrades, and pronunciation tips"],
-  "improvedScript": "A natural, B2-C1 upgraded English version of the learner's own answer (keeping their personal ideas while fixing grammar, flow, and phrasing) ready for shadowing practice."
-}`;
-
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+async function callGeminiModel(model, apiKey, prompt) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
     })
   });
-  if (!res.ok) throw new Error('Gemini API error ' + res.status);
+  if (!res.ok) throw new Error(`${model} HTTP ${res.status}`);
   const data = await res.json();
   const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  const parsed = JSON.parse(txt);
-  return { ...parsed, source: 'gemini' };
+  return JSON.parse(txt);
+}
+
+async function evaluateWithGemini(userText, qObj, apiKey) {
+  const prompt = `You are a certified British Council Aptis Speaking examiner & Band B2 speaking coach for Vietnamese learners.
+Target goal: Help the learner reach a solid **CEFR Band B2** in Aptis Speaking.
+
+Task (${qObj.partName} · ${qObj.duration}s):
+${qObj.prompt}
+${qObj.sceneCue ? `Picture context: ${qObj.sceneCue}` : ''}
+Reference Model Answer: ${qObj.model}
+
+Learner's spoken answer:
+"${userText}"
+
+Evaluate strictly against Aptis Speaking Band B2 criteria (Task fulfilment, Grammar range & accuracy, Vocabulary/collocations, Cohesion & Fluency, Pronunciation clarity).
+Return ONLY valid JSON matching this exact schema:
+{
+  "score": 0-100,
+  "cefrBand": "A2" | "B1" | "B1+" | "B2" | "B2+" | "C",
+  "fluency": 0-100,
+  "vocab": 0-100,
+  "grammar": 0-100,
+  "clarity": 0-100,
+  "b2Gap": "1-2 concise sentences in Vietnamese summarizing the exact gap to reach/solidify Aptis Band B2.",
+  "upgrades": [
+    { "from": "exact weak phrase or idea from learner", "to": "natural Band B2 English upgrade", "reason": "short Vietnamese explanation" }
+  ],
+  "tips": [
+    "3 to 5 specific, practical tips in Vietnamese (grammar fixes, B2 linking words, and 1-2 IPA pronunciation notes for tricky words in the improved script)"
+  ],
+  "improvedScript": "A natural, spoken-style Aptis Band B2 rewrite of the learner's OWN answer (keeping their personal ideas, sized appropriately for ${qObj.duration} seconds, using clear B2 connectors, natural collocations, and complex sentences) ready for shadowing practice."
+}`;
+
+  const primary = state.settings.geminiModel || 'gemini-2.5-flash';
+  const fallback = primary === 'gemini-2.5-flash' ? 'gemini-2.0-flash' : 'gemini-2.5-flash';
+  try {
+    const parsed = await callGeminiModel(primary, apiKey, prompt);
+    return { ...parsed, source: 'gemini', modelUsed: primary };
+  } catch (e1) {
+    console.warn('Primary Gemini model failed, trying fallback:', e1);
+    const parsed = await callGeminiModel(fallback, apiKey, prompt);
+    return { ...parsed, source: 'gemini', modelUsed: fallback };
+  }
+}
+
+async function testGeminiKey() {
+  const key = (document.getElementById('gemini-key-input')?.value || '').trim();
+  const model = document.getElementById('gemini-model-select')?.value || 'gemini-2.5-flash';
+  const statusEl = document.getElementById('gemini-test-status');
+  if (!key) {
+    if (statusEl) statusEl.innerHTML = '<span class="text-amber-300">Hãy dán API Key trước</span>';
+    return;
+  }
+  if (statusEl) statusEl.innerHTML = '<span class="text-white/70">Đang kiểm tra...</span>';
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (statusEl) statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">✓ Kết nối ${model} thành công!</span>`;
+  } catch (e) {
+    if (statusEl) statusEl.innerHTML = `<span class="text-rose-300">Lỗi kết nối (${e.message})</span>`;
+  }
 }
 
 async function runEvaluation() {
@@ -2137,6 +2220,9 @@ async function runEvaluation() {
   const days = SRS_INTERVALS_DAYS[nextIntervalIdx];
   state.records[q.id] = {
     score: result.score,
+    cefrBand: result.cefrBand || 'B1',
+    b2Gap: result.b2Gap || '',
+    upgrades: result.upgrades || [],
     fluency: result.fluency,
     vocab: result.vocab,
     grammar: result.grammar,
@@ -3062,11 +3148,28 @@ function renderPracticeView() {
               </div>
               <div class="text-xs text-white/70">${rule.detail}</div>
               <h2 class="text-lg sm:text-xl font-bold text-white leading-snug whitespace-pre-line pt-0.5">${q.prompt}</h2>
-              ${partObj.sceneCue ? `
-                <div class="text-sm text-emerald-100/95 bg-black/35 rounded-2xl px-4 py-2.5 border border-white/10 text-left leading-relaxed">
-                  🖼️ ${partObj.sceneCue}
-                </div>
-              ` : ''}
+                            ${(() => {
+                const imgs = set.isPart1Bank ? [] : (PART_IMAGES[`s${set.id}p${partObj.part}`] || []);
+                if (!imgs.length && !partObj.sceneCue) return '';
+                return `
+                  <div class="space-y-2 pt-1">
+                    ${imgs.length ? `
+                      <div class="grid ${imgs.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                        ${imgs.map((src, i) => `
+                          <button type="button" onclick="openLightbox('${src}')" class="group relative rounded-2xl overflow-hidden border border-white/15 bg-black/40 block w-full focus:outline-none">
+                            <img src="${src}" loading="lazy" alt="Đề ${set.id} Part ${partObj.part} ảnh ${i+1}" class="w-full ${imgs.length > 1 ? 'h-40 sm:h-48' : 'max-h-60'} object-cover transition duration-200 group-hover:scale-[1.02]" />
+                            <span class="absolute bottom-2 right-2 text-xs px-2 py-0.5 rounded-full bg-black/65 text-white/90 backdrop-blur-sm">🔍 Phóng to</span>
+                          </button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                    ${partObj.sceneCue ? `
+                      <div class="text-xs text-emerald-100/85 bg-black/30 rounded-2xl px-3.5 py-2 border border-white/10 text-left leading-relaxed">
+                        🖼️ ${partObj.sceneCue}
+                      </div>
+                    ` : ''}
+                  </div>`;
+              })()}
               ${partObj.duration === 30 ? `
                 <div class="text-xs text-emerald-100/85 bg-black/35 rounded-2xl px-3.5 py-2 border border-white/10 text-[13px] leading-relaxed">
                   💡 Mở: <b>${PART1_MASTER_TIPS.starters}</b> · Kết: <b>${PART1_MASTER_TIPS.enders}</b>
@@ -3141,6 +3244,19 @@ function renderPracticeView() {
           </div>
         ` : ''}
 
+        <!-- Gemini AI Band B2 Status Pill -->
+        <div class="flex items-center justify-center">
+          <button type="button" onclick="openSettings()" class="text-xs px-3.5 py-2 rounded-full border transition ${
+            state.settings.geminiKey
+              ? 'bg-emerald-400/15 border-emerald-300/35 text-emerald-200'
+              : 'bg-amber-400/15 border-amber-300/35 text-amber-100 hover:bg-amber-400/25'
+          }">
+            ${state.settings.geminiKey
+              ? `✨ Gemini AI Band B2 đã bật (${state.settings.geminiModel || 'gemini-2.5-flash'})`
+              : '🔑 Chạm để gắn Gemini API Key (chấm & sửa lên Band B2)'}
+          </button>
+        </div>
+
         <!-- Bottom Action Pill (Start tracking + style) -->
         <div class="flex items-center justify-center gap-2 pt-1">
           <button id="score-btn" onclick="runEvaluation()" class="veri-pill-btn rounded-full pl-5 pr-2.5 py-2.5 flex items-center gap-3 text-[15px] font-semibold">
@@ -3153,16 +3269,47 @@ function renderPracticeView() {
       <!-- EVALUATION & IMPROVED SCRIPT PANEL -->
       ${activeEval ? `
         <div class="obsidian-card rounded-[28px] p-5 space-y-4">
-          <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div>
-              <div class="text-xs text-emerald-300 font-medium">Kết quả đánh giá ${activeEval.source === 'gemini' ? '· Gemini AI' : '· Smart Coach'}</div>
-              <div class="text-sm text-white/65 mt-0.5">Đã lưu vào lịch ôn ngắt quãng</div>
+                    <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                  (activeEval.cefrBand || '').startsWith('B2') || activeEval.cefrBand === 'C'
+                    ? 'bg-emerald-400 text-black'
+                    : 'bg-amber-300 text-black'
+                }">Band ${activeEval.cefrBand || (activeEval.score >= 78 ? 'B2' : 'B1')}</span>
+                <span class="text-xs text-emerald-300 font-medium">${activeEval.source === 'gemini' ? '✨ Gemini AI · Mục tiêu B2' : 'Smart Coach · Mục tiêu B2'}</span>
+              </div>
+              <div class="text-xs text-white/60">Đã lưu vào lịch ôn ngắt quãng</div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               ${renderDotMatrix(String(activeEval.score), { r: 2, gap: 5.5, charGap: 7, color: activeEval.score >= 75 ? '#86EFAC' : '#FDE047' })}
               <span class="text-xs text-white/50">/100</span>
             </div>
           </div>
+
+          ${activeEval.b2Gap ? `
+            <div class="rounded-2xl bg-emerald-400/10 border border-emerald-400/25 px-4 py-3 text-sm text-emerald-100 leading-relaxed">
+              🎯 <b>Lộ trình lên Band B2:</b> ${escapeHtml(activeEval.b2Gap)}
+            </div>
+          ` : ''}
+
+          ${(activeEval.upgrades && activeEval.upgrades.length) ? `
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-amber-200 uppercase tracking-wider">Nâng cấp diễn đạt lên Band B2</div>
+              <div class="space-y-2">
+                ${activeEval.upgrades.map(u => `
+                  <div class="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-1">
+                    <div class="text-sm flex flex-wrap items-center gap-1.5">
+                      <span class="line-through text-rose-300/90">${escapeHtml(u.from)}</span>
+                      <span class="text-white/40">→</span>
+                      <span class="text-emerald-300 font-semibold">${escapeHtml(u.to)}</span>
+                    </div>
+                    ${u.reason ? `<div class="text-xs text-white/65">${escapeHtml(u.reason)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
 
           <!-- 4 Criteria Pills -->
           <div class="grid grid-cols-4 gap-2 text-center">
@@ -3477,9 +3624,23 @@ function pickRandomQuestion() {
   jumpToQuestion(q.setId, q.part, q.qIdx);
 }
 
+function openLightbox(src) {
+  const box = document.getElementById('img-lightbox');
+  const img = document.getElementById('img-lightbox-src');
+  if (box && img) { img.src = src; box.classList.remove('hidden'); }
+}
+function closeLightbox() {
+  const box = document.getElementById('img-lightbox');
+  if (box) box.classList.add('hidden');
+}
+
 function openSettings() {
   const modal = document.getElementById('settings-modal');
   document.getElementById('gemini-key-input').value = state.settings.geminiKey || '';
+  const mSel = document.getElementById('gemini-model-select');
+  if (mSel) mSel.value = state.settings.geminiModel || 'gemini-2.5-flash';
+  const st = document.getElementById('gemini-test-status');
+  if (st) st.textContent = '';
   const vs = document.getElementById('voice-select');
   const voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang));
   vs.innerHTML = `<option value="">Tự động chọn giọng tiếng Anh tốt nhất</option>` +
@@ -3493,6 +3654,8 @@ function closeSettings() {
 
 function saveSettings() {
   state.settings.geminiKey = document.getElementById('gemini-key-input').value.trim();
+  const mSel = document.getElementById('gemini-model-select');
+  if (mSel) state.settings.geminiModel = mSel.value;
   state.settings.voiceName = document.getElementById('voice-select').value;
   saveState();
   closeSettings();
