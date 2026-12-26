@@ -26,6 +26,8 @@
       background: #050507;
       color: #F5F5F7;
       font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       min-height: 100%;
       overflow-x: hidden;
@@ -174,11 +176,12 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 8px 4px;
+      padding: 9px 2px;
       border-radius: 999px;
       color: rgba(255,255,255,0.52);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
     .dock-btn.active {
@@ -206,7 +209,7 @@
     <nav class="bottom-dock flex items-center gap-1" aria-label="Main navigation">
       <button class="dock-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-        <span>Tổng quan</span>
+        <span>Trang chủ</span>
       </button>
       <button class="dock-btn" data-tab="sets" onclick="switchTab('sets')">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -218,11 +221,11 @@
       </button>
       <button class="dock-btn" data-tab="shadowing" onclick="switchTab('shadowing')">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6v12M8 9v6M16 9v6M4 11v2M20 11v2"/></svg>
-        <span>Shadowing</span>
+        <span>Shadow</span>
       </button>
       <button class="dock-btn" data-tab="reminders" onclick="switchTab('reminders')">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>Ngắt quãng</span>
+        <span>Ôn tập</span>
       </button>
     </nav>
   </div>
@@ -234,7 +237,7 @@
         <h3 class="text-lg font-semibold text-white">Cài đặt AI Chấm điểm</h3>
         <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white">&times;</button>
       </div>
-      <p class="text-xs text-white/60 leading-relaxed">
+      <p class="text-sm text-white/70 leading-relaxed">
         App đã có sẵn <b>bộ chấm điểm &amp; gợi ý chỉnh sửa thông minh chạy ngay lập tức (không cần API key)</b>. Nếu muốn nâng cấp chấm điểm &amp; viết lại câu bằng <b>Gemini AI</b> trực tiếp, bạn có thể nhập Gemini API Key bên dưới (chỉ lưu trong trình duyệt của bạn).
       </p>
       <div class="space-y-2">
@@ -1990,7 +1993,8 @@ function evaluateLocally(userText, qObj) {
     { re: /\bplay the football\b/gi, fix: 'play football', note: 'Không dùng "the" trước tên môn thể thao ("play football").' },
     { re: /\bdiscuss about\b/gi, fix: 'discuss', note: '"discuss" không đi với "about" ("discuss the topic").' },
     { re: /\bmore better\b/gi, fix: 'much better', note: 'Dùng "much better" thay vì "more better".' },
-    { re: /\bhelp me relaxing\b/gi, fix: 'help me relax', note: 'Cấu trúc: "help + O + V (nguyên thể)" -> "help me relax".' },
+    { re: /\b(it|he|she)\s+help\b/gi, fix: '$1 helps', note: 'Chia động từ ngôi thứ 3 số ít: dùng "it helps / he helps / she helps".' },
+    { re: /\bhelp(s?) me relaxing\b/gi, fix: 'help$1 me relax', note: 'Cấu trúc: "help + O + V (nguyên thể)" -> "help(s) me relax".' },
     { re: /\bmake me to feel\b/gi, fix: 'make me feel', note: 'Cấu trúc: "make + O + V (nguyên thể)" -> "make me feel".' },
     { re: /\bin the picture,?\s*i see\b/gi, fix: 'Looking at this picture, I can see', note: 'Mở đầu tả tranh tự nhiên hơn với "Looking at this picture, I can see...".' },
     { re: /\bvery good\b/gi, fix: 'wonderful', note: 'Nâng cấp từ vựng: thay "very good" bằng "wonderful / impressive / rewarding".' },
@@ -2641,6 +2645,7 @@ function switchTab(tab) {
   state.activeTab = tab;
   saveState();
   render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function jumpToQuestion(setId, part, qIdx = 0) {
@@ -2728,11 +2733,11 @@ function renderDashboardView() {
 
       <!-- Hero Dot-Matrix Speaking Score -->
       <div class="text-center pt-1 pb-2 space-y-1.5">
-        <div class="text-xs tracking-wide text-white/65 font-medium">Speaking Score</div>
+        <div class="text-sm tracking-wide text-white/70 font-medium">Speaking Score</div>
         <div class="flex justify-center py-1">
           ${renderDotMatrix(displayScore, { r: 2.6, gap: 7.5, charGap: 10, color: '#FFFFFF' })}
         </div>
-        <div class="text-xs text-white/50">${scoreSubtitle}</div>
+        <div class="text-sm text-white/60">${scoreSubtitle}</div>
         <div class="pt-1">${renderSinusoidalWave(st.avgScore)}</div>
       </div>
 
@@ -2741,9 +2746,9 @@ function renderDashboardView() {
         <!-- Wide Rose Card: Average Speaking & Quick Launch -->
         <div onclick="switchTab('practice')" class="bento-rose rounded-[26px] p-5 cursor-pointer transition hover:brightness-105 flex items-center justify-between gap-4">
           <div class="space-y-2">
-            <div class="text-xs text-white/80 font-medium">Điểm Speaking trung bình</div>
+            <div class="text-sm text-white/85 font-medium">Điểm Speaking trung bình</div>
             <div class="flex items-baseline gap-2">
-              <span class="text-3xl font-light tracking-tight text-white">${st.practicedCount ? st.avgScore : '--'}</span>
+              <span class="text-4xl font-semibold tracking-tight text-white">${st.practicedCount ? st.avgScore : '--'}</span>
               <span class="text-xs text-white/75">/ 100 điểm</span>
             </div>
             <div class="text-xs text-white/80">Chạm để luyện tiếp Đề ${state.currentSetId} · Part ${state.currentPart} →</div>
@@ -2761,48 +2766,48 @@ function renderDashboardView() {
         <div class="grid grid-cols-2 gap-3">
           <!-- Sage Card: Fluency -->
           <div onclick="switchTab('practice')" class="bento-sage rounded-[24px] p-4 cursor-pointer flex flex-col justify-between min-h-[132px]">
-            <div class="text-xs text-white/80 font-medium">Độ trôi chảy</div>
+            <div class="text-sm text-white/85 font-medium">Độ trôi chảy</div>
             <div class="my-2">
               <div class="h-1.5 w-full rounded-full bg-gradient-to-r from-emerald-300 via-amber-200 to-rose-400 relative">
                 <span class="absolute -top-1 w-0 h-0 border-l-[5px] border-r-[5px] border-b-[7px] border-l-transparent border-r-transparent border-b-white" style="left:${Math.min(92, Math.max(8, st.avgFluency || 78))}%"></span>
               </div>
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-2xl font-light text-white">${st.practicedCount ? st.avgFluency : 0}</span>
+              <span class="text-3xl font-medium text-white">${st.practicedCount ? st.avgFluency : 0}</span>
               <span class="text-xs text-white/75">%</span>
             </div>
           </div>
 
           <!-- Magenta Card: Shadowing Match -->
           <div onclick="switchTab('shadowing')" class="bento-magenta rounded-[24px] p-4 cursor-pointer flex flex-col justify-between min-h-[132px]">
-            <div class="text-xs text-white/85 font-medium">Shadowing khớp</div>
+            <div class="text-sm text-white/90 font-medium">Shadowing khớp</div>
             <div class="flex items-center justify-center gap-1.5 my-2">
               ${[0.25,0.45,0.7,1,0.75,0.5,0.3].map(op => `<span class="w-1.5 h-1.5 rounded-full bg-white" style="opacity:${op}"></span>`).join('')}
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-2xl font-light text-white">${st.avgShadow || 0}</span>
+              <span class="text-3xl font-medium text-white">${st.avgShadow || 0}</span>
               <span class="text-xs text-white/80">%</span>
             </div>
           </div>
 
           <!-- Cobalt Card: Due Today (Spaced Repetition) -->
           <div onclick="switchTab('${dueList.length ? 'shadowing' : 'reminders'}')" class="bento-cobalt rounded-[24px] p-4 cursor-pointer flex flex-col justify-between min-h-[132px]">
-            <div class="text-xs text-white/85 font-medium">Ôn ngắt quãng</div>
+            <div class="text-sm text-white/90 font-medium">Ôn ngắt quãng</div>
             <div class="flex items-end justify-between gap-0.5 h-7 my-1 px-0.5">
               ${Array.from({length: 13}, (_, i) => `<span class="w-0.5 rounded-full ${i === 10 ? 'bg-yellow-300 h-7' : 'bg-white/30 h-3.5'}"></span>`).join('')}
             </div>
             <div class="flex items-baseline justify-between">
-              <span class="text-2xl font-light text-white">${st.dueCount}</span>
+              <span class="text-3xl font-medium text-white">${st.dueCount}</span>
               <span class="text-xs text-white/80">${st.dueCount > 0 ? 'Đến hạn' : 'Sạch lịch'}</span>
             </div>
           </div>
 
           <!-- Ember Card: Progress & Streak -->
           <div onclick="switchTab('sets')" class="bento-ember rounded-[24px] p-4 cursor-pointer flex flex-col justify-between min-h-[132px]">
-            <div class="text-xs text-white/85 font-medium">Chuỗi &amp; Tiến độ</div>
+            <div class="text-sm text-white/90 font-medium">Chuỗi &amp; Tiến độ</div>
             <div class="text-xs text-white/75 my-1">${st.practicedCount}/${ALL_QUESTIONS.length} câu · 20 Đề</div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-2xl font-light text-white">${st.streak}</span>
+              <span class="text-3xl font-medium text-white">${st.streak}</span>
               <span class="text-xs text-white/80">ngày streak</span>
             </div>
           </div>
@@ -2812,7 +2817,7 @@ function renderDashboardView() {
       <!-- Due Today Quick List or Start CTA -->
       <div class="obsidian-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <div class="text-sm font-semibold text-white">Lịch ôn hôm nay (Spaced Repetition)</div>
+          <div class="text-base font-semibold text-white">Lịch ôn hôm nay (Spaced Repetition)</div>
           <span class="text-xs text-white/50">${dueList.length} câu đến hạn</span>
         </div>
         ${dueList.length > 0 ? `
@@ -2831,7 +2836,7 @@ function renderDashboardView() {
           </div>
         ` : `
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
-            <p class="text-xs text-white/60 leading-relaxed">
+            <p class="text-sm text-white/70 leading-relaxed">
               Chưa có bài cũ nào đến hạn hôm nay. Hãy luyện 1 câu trong bộ 20 đề để AI chấm điểm, sửa câu và tự động lên lịch ôn ngắt quãng!
             </p>
             <button onclick="jumpToQuestion(1, 1, 0)" class="veri-pill-btn rounded-full pl-4 pr-1.5 py-1.5 flex items-center gap-2.5 text-xs font-semibold shrink-0">
@@ -2877,8 +2882,8 @@ function renderSetsView() {
     <div class="space-y-4 pb-4">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h1 class="text-xl font-semibold text-white">20 Đề &amp; Tủ Part 1</h1>
-          <p class="text-xs text-white/55">20 đề đầy đủ (Part 1–4) + 35 câu tủ Part 1 kèm bài mẫu</p>
+          <h1 class="text-2xl font-bold text-white">20 Đề &amp; Tủ Part 1</h1>
+          <p class="text-sm text-white/65">20 đề đầy đủ (Part 1–4) + 35 câu tủ Part 1 kèm bài mẫu</p>
         </div>
         <button onclick="pickRandomQuestion()" class="veri-pill-btn rounded-full px-3.5 py-2 text-xs font-medium shrink-0">Ngẫu nhiên</button>
       </div>
@@ -2894,7 +2899,7 @@ function renderSetsView() {
             ['done', 'Đã luyện'],
             ['todo', 'Chưa xong']
           ].map(([id, lbl]) => `
-            <button onclick="state.setFilter='${id}'; render();" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+            <button onclick="state.setFilter='${id}'; render();" class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition ${
               state.setFilter === id ? 'bg-white text-black font-semibold' : 'bg-white/8 text-white/70 hover:bg-white/15'
             }">${lbl}</button>
           `).join('')}
@@ -2923,15 +2928,15 @@ function renderSetsView() {
               <button onclick="jumpToQuestion(0, ${q.part}, ${q.qIdx})" class="w-full text-left obsidian-card rounded-2xl p-3.5 hover:border-white/25 transition flex items-center justify-between gap-3">
                 <div class="min-w-0 space-y-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white">Câu ${q.code}</span>
-                    <span class="text-[11px] px-2 py-0.5 rounded-full ${q.rare ? 'bg-amber-400/15 text-amber-200 border border-amber-400/25' : 'bg-emerald-400/15 text-emerald-200 border border-emerald-400/25'}">${q.rare ? 'Ít thi' : 'Hay thi'}</span>
-                    ${due ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Cần ôn</span>` : ''}
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/15 text-white">Câu ${q.code}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full ${q.rare ? 'bg-amber-400/15 text-amber-200 border border-amber-400/25' : 'bg-emerald-400/15 text-emerald-200 border border-emerald-400/25'}">${q.rare ? 'Ít thi' : 'Hay thi'}</span>
+                    ${due ? `<span class="text-xs px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">Cần ôn</span>` : ''}
                   </div>
-                  <div class="text-xs sm:text-sm text-white font-medium leading-snug">${escapeHtml(q.prompt)}</div>
+                  <div class="text-[15px] text-white font-medium leading-snug">${escapeHtml(q.prompt)}</div>
                 </div>
                 <div class="shrink-0 text-right">
                   ${rec
-                    ? `<div class="text-sm font-bold text-emerald-300">${rec.score}đ</div><div class="text-[11px] text-white/45">Luyện lại</div>`
+                    ? `<div class="text-sm font-bold text-emerald-300">${rec.score}đ</div><div class="text-xs text-white/45">Luyện lại</div>`
                     : `<span class="text-xs px-3 py-1.5 rounded-full bg-white text-black font-semibold">Nói</span>`
                   }
                 </div>
@@ -2951,7 +2956,7 @@ function renderSetsView() {
             </div>
             <div class="text-right shrink-0">
               <div class="text-sm font-bold text-white">${p1Done}/35</div>
-              <div class="text-[11px] text-white/80">Mở ngay →</div>
+              <div class="text-xs text-white/80">Mở ngay →</div>
             </div>
           </div>
         ` : ''}
@@ -2971,7 +2976,7 @@ function renderSetsView() {
                       <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-black">Đề ${s.id}</span>
                       ${dueCount > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">${dueCount} cần ôn</span>` : ''}
                     </div>
-                    <h2 class="text-sm font-medium text-white pt-1 leading-snug">${s.title}</h2>
+                    <h2 class="text-[15px] font-semibold text-white pt-1 leading-snug">${s.title}</h2>
                   </div>
                   <span class="text-xs text-white/50 shrink-0">${doneCount}/${allQ.length}</span>
                 </div>
@@ -2988,7 +2993,7 @@ function renderSetsView() {
                           : 'bg-white/5 border-white/10 text-white/80 hover:bg-white/12'
                       }">
                         <div class="font-semibold">P${p.part}</div>
-                        <div class="text-[11px] opacity-65">${pDone}/${p.questions.length}</div>
+                        <div class="text-xs opacity-65">${pDone}/${p.questions.length}</div>
                       </button>`;
                   }).join('')}
                 </div>
@@ -3015,12 +3020,12 @@ function renderPracticeView() {
     <div class="space-y-4 pb-6">
       <!-- Top Selector Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <select onchange="jumpToQuestion(Number(this.value), 1, 0)" class="rounded-full bg-[#14151A] border border-white/15 px-3.5 py-2 text-xs font-medium text-white max-w-[220px] truncate focus:outline-none">
+        <select onchange="jumpToQuestion(Number(this.value), 1, 0)" class="rounded-full bg-[#14151A] border border-white/15 px-4 py-2.5 text-sm font-medium text-white max-w-[235px] truncate focus:outline-none">
           ${EXAM_SETS.map(s => `<option value="${s.id}" ${s.id === set.id ? 'selected' : ''}>${s.isPart1Bank ? '⭐ Tủ Part 1 (35 câu)' : `Đề ${s.id}: ${s.title}`}</option>`).join('')}
         </select>
         <div class="flex items-center gap-1">
           ${set.parts.map(p => `
-            <button onclick="jumpToQuestion(${set.id}, ${p.part}, 0)" class="px-3 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+            <button onclick="jumpToQuestion(${set.id}, ${p.part}, 0)" class="px-3.5 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
               p.part === partObj.part ? 'bg-white text-black font-semibold' : 'bg-white/10 text-white/70 hover:bg-white/15'
             }">${p.shortLabel || ('P' + p.part)}</button>
           `).join('')}
@@ -3031,7 +3036,7 @@ function renderPracticeView() {
       ${partObj.questions.length > 1 ? `
         <div class="flex items-center gap-1.5 ${partObj.questions.length > 4 ? 'overflow-x-auto pb-1' : ''}">
           ${partObj.questions.map((qq, idx) => `
-            <button onclick="jumpToQuestion(${set.id}, ${partObj.part}, ${idx})" class="${partObj.questions.length > 4 ? 'shrink-0 px-3' : 'flex-1'} py-2 rounded-2xl text-xs font-medium border transition whitespace-nowrap ${
+            <button onclick="jumpToQuestion(${set.id}, ${partObj.part}, ${idx})" class="${partObj.questions.length > 4 ? 'shrink-0 px-3' : 'flex-1'} py-2.5 rounded-2xl text-sm font-medium border transition whitespace-nowrap ${
               idx === state.currentQIdx
                 ? 'bg-white/15 border-white/35 text-white'
                 : 'bg-white/5 border-white/8 text-white/55 hover:text-white'
@@ -3055,15 +3060,15 @@ function renderPracticeView() {
                 <span>·</span>
                 <span>${rule.title}</span>
               </div>
-              <div class="text-[11px] text-white/70">${rule.detail}</div>
-              <h2 class="text-base sm:text-lg font-semibold text-white leading-snug whitespace-pre-line pt-0.5">${q.prompt}</h2>
+              <div class="text-xs text-white/70">${rule.detail}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-white leading-snug whitespace-pre-line pt-0.5">${q.prompt}</h2>
               ${partObj.sceneCue ? `
-                <div class="text-xs text-emerald-100/90 bg-black/35 rounded-2xl px-3.5 py-2 border border-white/10 text-left leading-relaxed">
+                <div class="text-sm text-emerald-100/95 bg-black/35 rounded-2xl px-4 py-2.5 border border-white/10 text-left leading-relaxed">
                   🖼️ ${partObj.sceneCue}
                 </div>
               ` : ''}
               ${partObj.duration === 30 ? `
-                <div class="text-[11px] text-emerald-100/85 bg-black/30 rounded-2xl px-3 py-1.5 border border-white/10">
+                <div class="text-xs text-emerald-100/85 bg-black/35 rounded-2xl px-3.5 py-2 border border-white/10 text-[13px] leading-relaxed">
                   💡 Mở: <b>${PART1_MASTER_TIPS.starters}</b> · Kết: <b>${PART1_MASTER_TIPS.enders}</b>
                 </div>
               ` : ''}
@@ -3084,13 +3089,13 @@ function renderPracticeView() {
                 ${isPrepping ? 'Dừng chuẩn bị' : '⏱️ Bắt đầu 1 phút'}
               </button>
             </div>
-            <input type="text" value="${escapeHtml(part4PrepNotes)}" oninput="part4PrepNotes=this.value" placeholder="Ghi nhanh 3 từ khóa cho 3 câu hỏi (VD: 1. Nha Trang · 2. Excited · 3. Popular)..." class="w-full rounded-xl bg-black/45 border border-white/10 px-3 py-2 text-xs text-amber-100 placeholder-white/40 focus:outline-none focus:border-amber-300/60" />
+            <input type="text" value="${escapeHtml(part4PrepNotes)}" oninput="part4PrepNotes=this.value" class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm text-amber-100 placeholder-white/45 focus:outline-none focus:border-amber-300/60" placeholder="Ghi nhanh 3 từ khóa cho 3 câu hỏi (VD: 1. Nha Trang · 2. Excited · 3. Popular)..." />
           </div>
         ` : ''}
 
         <!-- Tactile Radial Visualizer Dial + Dot-Matrix Timer -->
         <div class="flex flex-col items-center justify-center py-1">
-          <div class="text-[11px] uppercase tracking-wider mb-1 ${isPrepping ? 'text-amber-300 font-semibold' : 'text-white/60'}">
+          <div class="text-xs uppercase tracking-wider mb-1 ${isPrepping ? 'text-amber-300 font-semibold' : 'text-white/60'}">
             ${isPrepping ? 'Thời gian chuẩn bị (1 phút)' : (partObj.duration === 120 ? 'Thời gian nói (2 phút)' : `Thời gian nói (${partObj.duration} giây)`)}
           </div>
           <div id="dot-timer" class="mb-2">
@@ -3109,7 +3114,7 @@ function renderPracticeView() {
               }
             </button>
           </div>
-          <div id="mic-status-label" class="text-xs text-white/80 mt-1">
+          <div id="mic-status-label" class="text-sm text-white/85 font-medium mt-1.5">
             ${isRecording ? 'Đang ghi âm · Chạm để dừng' : (isPrepping ? 'Hoặc chạm micro để nói ngay (02:00)' : 'Chạm vòng tròn để bắt đầu nói')}
           </div>
         </div>
@@ -3118,11 +3123,11 @@ function renderPracticeView() {
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs text-white/75">
             <span>Nội dung bạn nói (có thể chỉnh sửa hoặc gõ trực tiếp):</span>
-            <button onclick="showModelInPractice=!showModelInPractice; render();" class="underline hover:text-white">
+            <button onclick="showModelInPractice=!showModelInPractice; render();" class="underline hover:text-white whitespace-nowrap shrink-0">
               ${showModelInPractice ? 'Ẩn bài mẫu' : 'Xem bài mẫu'}
             </button>
           </div>
-          <textarea id="practice-transcript" rows="4" placeholder="Nhấn micro để nói tiếng Anh hoặc nhập câu trả lời của bạn tại đây..." class="w-full rounded-2xl bg-black/50 border border-white/15 p-3.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-300 leading-relaxed">${escapeHtml(activeEval?.userTranscript || '')}</textarea>
+          <textarea id="practice-transcript" rows="4" placeholder="Nhấn micro để nói tiếng Anh hoặc nhập câu trả lời của bạn tại đây..." class="w-full rounded-2xl bg-black/50 border border-white/15 p-4 text-[15px] text-white placeholder-white/45 focus:outline-none focus:border-emerald-300 leading-relaxed">${escapeHtml(activeEval?.userTranscript || '')}</textarea>
           <div id="audio-playback-wrap">${recordedAudioUrl ? `<audio controls src="${recordedAudioUrl}" class="w-full h-9 opacity-90"></audio>` : ''}</div>
         </div>
 
@@ -3130,15 +3135,15 @@ function renderPracticeView() {
           <div class="rounded-2xl bg-black/55 border border-white/15 p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-emerald-300">Bài mẫu tham khảo (Model Answer)</span>
-              <button onclick="speakText(QUESTION_MAP['${q.id}'].model)" class="text-xs px-2.5 py-1 rounded-full bg-white/15 text-white hover:bg-white/25">🔊 Nghe mẫu</button>
+              <button onclick="speakText(QUESTION_MAP['${q.id}'].model)" class="text-xs px-3 py-1.5 rounded-full bg-white/15 text-white hover:bg-white/25 whitespace-nowrap shrink-0">🔊 Nghe mẫu</button>
             </div>
-            <p class="text-xs text-white/85 leading-relaxed">${q.model}</p>
+            <p class="text-[15px] text-white/90 leading-relaxed">${q.model}</p>
           </div>
         ` : ''}
 
         <!-- Bottom Action Pill (Start tracking + style) -->
         <div class="flex items-center justify-center gap-2 pt-1">
-          <button id="score-btn" onclick="runEvaluation()" class="veri-pill-btn rounded-full pl-5 pr-2 py-2 flex items-center gap-3 text-sm font-semibold">
+          <button id="score-btn" onclick="runEvaluation()" class="veri-pill-btn rounded-full pl-5 pr-2.5 py-2.5 flex items-center gap-3 text-[15px] font-semibold">
             <span>Chấm điểm &amp; Gợi ý cải thiện</span>
             <span class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center text-base font-bold">+</span>
           </button>
@@ -3168,8 +3173,8 @@ function renderPracticeView() {
               ['Độ rõ', activeEval.clarity]
             ].map(([lbl, val]) => `
               <div class="rounded-2xl bg-white/5 border border-white/8 py-2.5 px-1">
-                <div class="text-base font-semibold text-white">${val}</div>
-                <div class="text-[11px] text-white/55">${lbl}</div>
+                <div class="text-lg font-bold text-white">${val}</div>
+                <div class="text-xs text-white/65">${lbl}</div>
               </div>
             `).join('')}
           </div>
@@ -3179,7 +3184,7 @@ function renderPracticeView() {
             <div class="text-xs font-semibold text-white/85 uppercase tracking-wider">Gợi ý cải thiện</div>
             <ul class="space-y-1.5">
               ${(activeEval.tips || []).map(t => `
-                <li class="text-xs text-white/80 leading-relaxed flex items-start gap-2">
+                <li class="text-sm text-white/85 leading-relaxed flex items-start gap-2">
                   <span class="text-emerald-400 mt-0.5">•</span>
                   <span>${escapeHtml(t)}</span>
                 </li>
@@ -3191,17 +3196,17 @@ function renderPracticeView() {
           <div class="space-y-2 pt-1">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Bản gợi ý nói tự nhiên hơn (dùng để Shadowing)</span>
-              <button onclick="speakText(document.getElementById('improved-script-edit').value)" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white hover:bg-white/20">🔊 Nghe thử</button>
+              <button onclick="speakText(document.getElementById('improved-script-edit').value)" class="text-xs px-3 py-1.5 rounded-full bg-white/10 text-white hover:bg-white/20 whitespace-nowrap shrink-0">🔊 Nghe thử</button>
             </div>
-            <textarea id="improved-script-edit" rows="4" onchange="updateImprovedScript('${q.id}', this.value)" class="w-full rounded-2xl bg-black/50 border border-emerald-400/30 p-3.5 text-xs sm:text-sm text-emerald-50 leading-relaxed focus:outline-none focus:border-emerald-300">${escapeHtml(activeEval.improvedScript || '')}</textarea>
+            <textarea id="improved-script-edit" rows="4" onchange="updateImprovedScript('${q.id}', this.value)" class="w-full rounded-2xl bg-black/50 border border-emerald-400/30 p-4 text-[15px] text-emerald-50 leading-relaxed focus:outline-none focus:border-emerald-300">${escapeHtml(activeEval.improvedScript || '')}</textarea>
           </div>
 
           <!-- Go Straight to Shadowing Mode -->
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="openShadowingFor('${q.id}')" class="flex-1 rounded-full bg-white text-black font-semibold text-xs sm:text-sm py-3 px-4 hover:bg-white/90 transition">
+            <button onclick="openShadowingFor('${q.id}')" class="flex-1 rounded-full bg-white text-black font-semibold text-sm py-3.5 px-4 hover:bg-white/90 transition">
               🎙️ Luyện Shadowing bản sửa này →
             </button>
-            <button onclick="nextQuestion()" class="rounded-full bg-white/10 text-white text-xs sm:text-sm py-3 px-4 hover:bg-white/15 transition">
+            <button onclick="nextQuestion()" class="rounded-full bg-white/10 text-white text-sm py-3.5 px-4 hover:bg-white/15 transition">
               Câu tiếp theo
             </button>
           </div>
@@ -3224,8 +3229,8 @@ function renderShadowingView() {
     <div class="space-y-4 pb-6">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h1 class="text-xl font-semibold text-white">Shadowing bài cũ</h1>
-          <p class="text-xs text-white/55">Đọc nhại từng câu theo bản đã chỉnh sửa để ghi nhớ sâu</p>
+          <h1 class="text-2xl font-bold text-white">Shadowing bài cũ</h1>
+          <p class="text-sm text-white/65">Đọc nhại từng câu theo bản đã chỉnh sửa để ghi nhớ sâu</p>
         </div>
         ${practiced.length === 0 ? `<button onclick="seedDemoShadowLesson()" class="veri-pill-btn rounded-full px-3 py-1.5 text-xs font-medium">Nạp bài mẫu thử</button>` : ''}
       </div>
@@ -3257,7 +3262,7 @@ function renderShadowingView() {
               <button onclick="openShadowingFor('${q.id}')" class="shrink-0 rounded-2xl px-3.5 py-2 text-left border transition max-w-[200px] ${
                 selected ? 'bg-white text-black border-white' : 'bg-[#121318] text-white border-white/10 hover:border-white/25'
               }">
-                <div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                <div class="flex items-center justify-between gap-2 text-xs font-semibold">
                   <span>Đề ${q.setId} · P${q.part}</span>
                   <span class="${due ? (selected ? 'text-rose-600' : 'text-pink-400') : 'opacity-60'}">${due ? 'Đến hạn' : `${r.score}đ`}</span>
                 </div>
@@ -3272,12 +3277,12 @@ function renderShadowingView() {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs text-emerald-100/90 font-medium">Đề ${activeQ.setId} · ${activeQ.partName}</div>
               <div class="flex items-center gap-1 bg-black/35 rounded-full p-1 border border-white/10">
-                <button onclick="state.shadowSource='improved'; state.shadowActiveSentence=0; render();" class="px-2.5 py-1 rounded-full text-[11px] font-medium ${state.shadowSource === 'improved' ? 'bg-white text-black' : 'text-white/75'}">Bản đã sửa</button>
-                <button onclick="state.shadowSource='model'; state.shadowActiveSentence=0; render();" class="px-2.5 py-1 rounded-full text-[11px] font-medium ${state.shadowSource === 'model' ? 'bg-white text-black' : 'text-white/75'}">Bài mẫu</button>
+                <button onclick="state.shadowSource='improved'; state.shadowActiveSentence=0; render();" class="px-2.5 py-1 rounded-full text-xs font-medium ${state.shadowSource === 'improved' ? 'bg-white text-black' : 'text-white/75'}">Bản đã sửa</button>
+                <button onclick="state.shadowSource='model'; state.shadowActiveSentence=0; render();" class="px-2.5 py-1 rounded-full text-xs font-medium ${state.shadowSource === 'model' ? 'bg-white text-black' : 'text-white/75'}">Bài mẫu</button>
               </div>
             </div>
 
-            <div class="text-sm font-medium text-white">${activeQ.prompt}</div>
+            <div class="text-base sm:text-lg font-semibold text-white leading-snug">${activeQ.prompt}</div>
 
             <!-- Playback Controls -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-black/35 rounded-2xl p-3 border border-white/10">
@@ -3286,10 +3291,10 @@ function renderShadowingView() {
               </button>
               <div class="flex items-center gap-1">
                 ${[0.75, 0.9, 1.0, 1.15].map(r => `
-                  <button onclick="state.shadowRate=${r}; saveState(); render();" class="px-2 py-1 rounded-full text-[11px] ${state.shadowRate === r ? 'bg-emerald-300 text-black font-bold' : 'bg-white/10 text-white/75'}">${r}x</button>
+                  <button onclick="state.shadowRate=${r}; saveState(); render();" class="px-2 py-1 rounded-full text-xs ${state.shadowRate === r ? 'bg-emerald-300 text-black font-bold' : 'bg-white/10 text-white/75'}">${r}x</button>
                 `).join('')}
               </div>
-              <label class="flex items-center gap-1.5 text-[11px] text-white/80 cursor-pointer">
+              <label class="flex items-center gap-1.5 text-xs text-white/80 cursor-pointer">
                 <input type="checkbox" ${state.shadowAutoPause ? 'checked' : ''} onchange="state.shadowAutoPause=this.checked; saveState();" class="accent-emerald-400" />
                 <span>Tự dừng để nhại</span>
               </label>
@@ -3302,7 +3307,7 @@ function renderShadowingView() {
                 const matchRes = state.shadowMatchResult && state.shadowMatchResult.idx === idx ? state.shadowMatchResult : null;
                 return `
                   <div class="rounded-2xl p-3.5 border transition ${isAct ? 'bg-black/60 border-emerald-300/60' : 'bg-black/30 border-white/10'}">
-                    <div class="text-sm text-white leading-relaxed">
+                    <div class="text-[15px] sm:text-base text-white leading-relaxed">
                       ${matchRes
                         ? matchRes.wordChecks.map(w => `<span class="${w.ok ? 'text-emerald-300' : 'text-amber-300 underline decoration-dotted'}">${escapeHtml(w.word)}</span>`).join(' ')
                         : escapeHtml(s)}
@@ -3322,9 +3327,9 @@ function renderShadowingView() {
 
             <!-- Spaced Repetition Self-Rating -->
             <div class="rounded-2xl bg-black/45 border border-white/12 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-white/85 font-medium">Mức độ ghi nhớ sau khi Shadowing?</span>
-                <span class="text-emerald-300">Kỷ lục khớp: ${activeRec?.shadowBest || 0}%</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span class="text-white/90 font-medium">Mức độ ghi nhớ sau khi Shadowing?</span>
+                <span class="text-emerald-300 font-semibold shrink-0">Kỷ lục khớp: ${activeRec?.shadowBest || 0}%</span>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <button onclick="rateShadowSRS('hard')" class="rounded-xl py-2 px-2 bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-medium hover:bg-rose-500/30">
@@ -3361,7 +3366,7 @@ function renderRemindersView() {
       <!-- Top Header (Middle Phone Reference) -->
       <div class="flex items-center justify-between">
         <button onclick="switchTab('dashboard')" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/20">←</button>
-        <div class="text-sm font-medium text-white">Phương pháp ngắt quãng</div>
+        <div class="text-base font-semibold text-white">Phương pháp ngắt quãng</div>
         <div class="w-9"></div>
       </div>
 
@@ -3369,7 +3374,7 @@ function renderRemindersView() {
       <div class="aura-lavender rounded-[34px] p-5 sm:p-6 space-y-6 text-white">
         <!-- Reminder On/Off Header -->
         <div class="flex items-center justify-between">
-          <div class="text-lg font-medium tracking-tight">Reminder</div>
+          <div class="text-xl font-semibold tracking-tight">Reminder</div>
           <button onclick="state.reminder.enabled=!state.reminder.enabled; saveState(); render();" class="flex items-center gap-2 rounded-full bg-white/25 backdrop-blur-md px-3 py-1.5 border border-white/30">
             <span class="text-xs font-medium">${rem.enabled ? 'On' : 'Off'}</span>
             <span class="w-5 h-5 rounded-full bg-white shadow transition-transform ${rem.enabled ? 'translate-x-0.5' : '-translate-x-0.5 opacity-60'}"></span>
@@ -3381,7 +3386,7 @@ function renderRemindersView() {
           <div class="flex justify-center">
             ${renderDotMatrix(String(rem.intervalHours), { r: 2.8, gap: 8, charGap: 10, color: '#FFFFFF' })}
           </div>
-          <div class="text-xs text-white/85 font-medium tracking-wide">giờ giữa các lần nhắc ôn</div>
+          <div class="text-sm text-white/90 font-medium tracking-wide">giờ giữa các lần nhắc ôn</div>
 
           <!-- Tick-Mark Scrubber -->
           <div class="relative max-w-xs mx-auto pt-2">
@@ -3423,17 +3428,17 @@ function renderRemindersView() {
       <!-- Spaced Repetition Roadmap Breakdown -->
       <div class="obsidian-card rounded-3xl p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <div class="text-sm font-semibold text-white">Chu kỳ Lặp lại Ngắt quãng (SRS)</div>
+          <div class="text-base font-semibold text-white">Chu kỳ Lặp lại Ngắt quãng (SRS)</div>
           <span class="text-xs text-white/50">${recs.length} câu đang theo dõi</span>
         </div>
-        <p class="text-xs text-white/60 leading-relaxed">
+        <p class="text-sm text-white/70 leading-relaxed">
           Mỗi câu sau khi chấm điểm &amp; chỉnh sửa sẽ tự động đi qua 5 mốc ghi nhớ dài hạn: <b>1 ngày → 3 ngày → 7 ngày → 14 ngày → 30 ngày</b>.
         </p>
         <div class="grid grid-cols-5 gap-2 pt-1">
           ${SRS_INTERVALS_DAYS.map((d, idx) => `
             <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5 text-center">
               <div class="text-base font-semibold text-white">${stageCounts[idx]}</div>
-              <div class="text-[11px] text-pink-300 font-medium">${d} ngày</div>
+              <div class="text-xs text-pink-300 font-medium">${d} ngày</div>
             </div>
           `).join('')}
         </div>
