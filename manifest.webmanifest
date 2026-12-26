@@ -1,0 +1,29 @@
+{
+  "name": "VeriSpeak — Aptis Speaking Coach",
+  "short_name": "VeriSpeak",
+  "description": "Luyện nói giao tiếp tiếng Anh Aptis (20 đề + 35 câu tủ Part 1), chấm điểm AI, Shadowing & lặp lại ngắt quãng.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
