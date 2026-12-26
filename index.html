@@ -2020,6 +2020,7 @@ function evaluateLocally(userText, qObj) {
     { re: /\bhelp(s?) me relaxing\b/gi, fix: 'help$1 me relax', note: 'Cấu trúc: "help + O + V (nguyên thể)" -> "help(s) me relax".' },
     { re: /\bmake me to feel\b/gi, fix: 'make me feel', note: 'Cấu trúc: "make + O + V (nguyên thể)" -> "make me feel".' },
     { re: /\bin the picture,?\s*i see\b/gi, fix: 'Looking at this picture, I can see', note: 'Mở đầu tả tranh tự nhiên hơn với "Looking at this picture, I can see...".' },
+    { re: /\bit\s+very\s+good\b/gi, fix: 'it is wonderful', note: 'Thiếu động từ to-be "is" và nâng cấp "very good" → "it is wonderful".' },
     { re: /\bvery good\b/gi, fix: 'wonderful', note: 'Nâng cấp từ vựng: thay "very good" bằng "wonderful / impressive / rewarding".' },
     { re: /\bvery happy\b/gi, fix: 'thrilled and delighted', note: 'Nâng cấp từ vựng: thay "very happy" bằng "thrilled / delighted".' },
     { re: /\bvery big\b/gi, fix: 'spacious', note: 'Nâng cấp từ vựng: thay "very big" bằng "spacious / massive".' }
@@ -2902,9 +2903,9 @@ function renderDashboardView() {
 
       <!-- Due Today Quick List or Start CTA -->
       <div class="obsidian-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="text-base font-semibold text-white">Lịch ôn hôm nay (Spaced Repetition)</div>
-          <span class="text-xs text-white/50">${dueList.length} câu đến hạn</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-base font-semibold text-white">Lịch ôn hôm nay</div>
+          <span class="text-xs text-white/60 shrink-0">${dueList.length} câu đến hạn</span>
         </div>
         ${dueList.length > 0 ? `
           <div class="space-y-2">
@@ -3157,7 +3158,7 @@ function renderPracticeView() {
                       <div class="grid ${imgs.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                         ${imgs.map((src, i) => `
                           <button type="button" onclick="openLightbox('${src}')" class="group relative rounded-2xl overflow-hidden border border-white/15 bg-black/40 block w-full focus:outline-none">
-                            <img src="${src}" loading="lazy" alt="Đề ${set.id} Part ${partObj.part} ảnh ${i+1}" class="w-full ${imgs.length > 1 ? 'h-40 sm:h-48' : 'max-h-60'} object-cover transition duration-200 group-hover:scale-[1.02]" />
+                            <img src="${src}" loading="lazy" alt="Đề ${set.id} Part ${partObj.part} ảnh ${i+1}" class="w-full ${imgs.length > 1 ? 'h-40 sm:h-48' : 'min-h-[180px] max-h-64'} object-cover transition duration-200 group-hover:scale-[1.02]" />
                             <span class="absolute bottom-2 right-2 text-xs px-2 py-0.5 rounded-full bg-black/65 text-white/90 backdrop-blur-sm">🔍 Phóng to</span>
                           </button>
                         `).join('')}

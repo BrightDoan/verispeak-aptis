@@ -1,4 +1,4 @@
-const CACHE_NAME = 'verispeak-v4';
+const CACHE_NAME = 'verispeak-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
